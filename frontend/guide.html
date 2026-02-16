@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GuideMe | Guide Dashboard</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  display:flex;
+  height:100vh;
+  background:#f4f6f8;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:#1e293b;
+  color:white;
+  padding:30px 20px;
+}
+
+.sidebar h2{
+  margin-bottom:40px;
+  text-align:center;
+}
+
+.sidebar ul{
+  list-style:none;
+}
+
+.sidebar ul li{
+  padding:12px;
+  margin-bottom:10px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.sidebar ul li:hover{
+  background:#334155;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  padding:30px;
+  overflow-y:auto;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:30px;
+}
+
+.logout{
+  padding:6px 14px;
+  border:none;
+  border-radius:6px;
+  background:#ef4444;
+  color:white;
+  cursor:pointer;
+  font-size:14px;
+}
+
+/* REQUESTS */
+.requests{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+.status{
+  display:inline-block;
+  padding:4px 10px;
+  font-size:12px;
+  border-radius:12px;
+  background:#fde68a;
+  color:#92400e;
+  margin-bottom:10px;
+}
+
+.actions{
+  margin-top:15px;
+  display:flex;
+  gap:10px;
+}
+
+.accept{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  background:#22c55e;
+  color:white;
+  cursor:pointer;
+}
+
+.reject{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  background:#ef4444;
+  color:white;
+  cursor:pointer;
+}
+
+/* RATINGS */
+#ratingsSection{
+  display:none;
+}
+
+.rating-card{
+  background:white;
+  padding:18px;
+  border-radius:14px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+  margin-bottom:15px;
+}
+
+.stars{
+  color:#facc15;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>GuideMe</h2>
+  <ul>
+    <li onclick="showRequests()">📋 Requests</li>
+    <li>🧭 My Trips</li>
+    <li onclick="showRatings()">⭐ Ratings</li>
+    <li>⚙ Settings</li>
+  </ul>
+</div>
+
+<div class="main">
+
+  <div class="header">
+    <h1>Welcome, Local Guide 👋</h1>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+
+  <div id="requestsSection">
+    <h3>Tourist Requests</h3><br>
+    <div class="requests" id="requestList"></div>
+  </div>
+
+  <div id="ratingsSection">
+    <h3>My Ratings ⭐</h3><br>
+    <div id="ratingsList"></div>
+  </div>
+
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+const BASE_URL = "http://10.70.250.51:5000";
+const socket = io(BASE_URL);
+
+/* REAL-TIME */
+socket.on("newRequest", loadRequests);
+socket.on("requestUpdated", loadRequests);
+
+/* SHOW / HIDE */
+function showRatings(){
+  document.getElementById("requestsSection").style.display="none";
+  document.getElementById("ratingsSection").style.display="block";
+  loadRatings();
+}
+
+function showRequests(){
+  document.getElementById("ratingsSection").style.display="none";
+  document.getElementById("requestsSection").style.display="block";
+}
+
+/* LOAD REQUESTS */
+async function loadRequests(){
+  const res = await fetch(`${BASE_URL}/requests`);
+  const data = await res.json();
+
+  const list = document.getElementById("requestList");
+  list.innerHTML="";
+
+  data.forEach(req=>{
+    list.innerHTML += `
+      <div class="card">
+        <span class="status">${req.status}</span>
+        <h3>${req.touristName}</h3>
+        <p><b>Location:</b> ${req.location}</p>
+        <p><b>Date:</b> ${req.date}</p>
+        <div class="actions">
+          <button class="accept" onclick="updateStatus('${req._id}','accepted')">Accept</button>
+          <button class="reject" onclick="updateStatus('${req._id}','rejected')">Reject</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+/* ACCEPT / REJECT */
+async function updateStatus(id, status){
+  await fetch(`${BASE_URL}/request/${id}`,{
+    method:"PUT",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ status })
+  });
+
+  if(status === "accepted"){
+    localStorage.setItem("roomId", id);
+    localStorage.setItem("role","Guide");
+    window.open("chat.html");
+  }
+
+  loadRequests();
+}
+
+/* LOAD RATINGS */
+async function loadRatings(){
+  const guideId = "guide123";
+  const res = await fetch(`${BASE_URL}/ratings/${guideId}`);
+  const data = await res.json();
+
+  const list = document.getElementById("ratingsList");
+  list.innerHTML="";
+
+  data.forEach(r=>{
+    list.innerHTML += `
+      <div class="rating-card">
+        <b>${r.touristName}</b><br>
+        <span class="stars">${"⭐".repeat(r.stars)}</span>
+        <p>${r.review}</p>
+      </div>
+    `;
+  });
+}
+
+function logout(){
+  window.location.href="index.html";
+}
+
+loadRequests();
+</script>
+
+</body>
+</html>

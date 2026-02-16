@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GuideMe | Register</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  background:linear-gradient(135deg,#a1c4fd,#c2e9fb);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+/* Decorative circles */
+.circle1, .circle2{
+  position:absolute;
+  border-radius:50%;
+  opacity:0.4;
+}
+
+.circle1{
+  width:300px;
+  height:300px;
+  background:#ff9a9e;
+  top:-80px;
+  left:-80px;
+}
+
+.circle2{
+  width:350px;
+  height:350px;
+  background:#fbc2eb;
+  bottom:-120px;
+  right:-120px;
+}
+
+/* Registration Card */
+.register-card{
+  background:white;
+  width:380px;
+  padding:35px;
+  border-radius:20px;
+  box-shadow:0 30px 60px rgba(0,0,0,0.25);
+  z-index:1;
+}
+
+.register-card h1{
+  text-align:center;
+  margin-bottom:10px;
+  color:#2c3e50;
+}
+
+.register-card p{
+  text-align:center;
+  font-size:14px;
+  color:#666;
+  margin-bottom:25px;
+}
+
+input, select{
+  width:100%;
+  padding:12px;
+  margin-bottom:15px;
+  border-radius:12px;
+  border:1px solid #ccc;
+  font-size:14px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+
+button:hover{
+  opacity:0.9;
+}
+
+.login-link{
+  text-align:center;
+  margin-top:18px;
+  font-size:14px;
+}
+
+.login-link a{
+  text-decoration:none;
+  color:#5a67d8;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Decorative shapes -->
+<div class="circle1"></div>
+<div class="circle2"></div>
+
+<!-- Registration Form -->
+<div class="register-card">
+  <h1>Join GuideMe 🌍</h1>
+  <p>Create your account and start your journey</p>
+
+  <input type="text" id="name" placeholder="Full Name" required>
+  <input type="email" id="email" placeholder="Email Address" required>
+  <input type="password" id="password" placeholder="Password" required>
+
+  <select id="role" required>
+    <option value="">I am a...</option>
+    <option value="tourist">Tourist</option>
+    <option value="guide">Local Guide</option>
+  </select>
+
+  <!-- ✅ FIXED BUTTON -->
+  <button type="button" onclick="register()">Create Account</button>
+
+  <div class="login-link">
+    Already have an account?
+    <a href="index.html">Login here</a>
+  </div>
+</div>
+
+<script>
+async function register(){
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
+
+  if(!name || !email || !password || !role){
+    alert("Please fill all fields");
+    return;
+  }
+
+  const res = await fetch("http://localhost:5000/register",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ name, email, password, role })
+  });
+
+  if(res.ok){
+    if(role === "guide"){
+      window.location.href = "verify-guide.html";
+    } else {
+      window.location.href = "index.html";
+    }
+  } else {
+    alert("Registration failed");
+  }
+}
+</script>
+
+</body>
+</html>

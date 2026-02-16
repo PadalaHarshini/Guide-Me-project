@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Rate Guide</title>
+<style>
+body{
+  font-family:Segoe UI;
+  background:#f5f7ff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.card{
+  background:white;
+  padding:30px;
+  width:350px;
+  border-radius:15px;
+  box-shadow:0 20px 40px rgba(0,0,0,.2);
+}
+h2{text-align:center}
+select,textarea,button{
+  width:100%;
+  margin-top:12px;
+  padding:10px;
+  border-radius:8px;
+}
+button{
+  background:#667eea;
+  color:white;
+  border:none;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Rate Your Guide ⭐</h2>
+
+  <input id="tourist" placeholder="Your Name">
+  
+  <select id="stars">
+    <option value="">Stars</option>
+    <option value="1">⭐</option>
+    <option value="2">⭐⭐</option>
+    <option value="3">⭐⭐⭐</option>
+    <option value="4">⭐⭐⭐⭐</option>
+    <option value="5">⭐⭐⭐⭐⭐</option>
+  </select>
+
+  <textarea id="review" placeholder="Write review..."></textarea>
+
+  <button onclick="submitRating()">Submit</button>
+</div>
+
+<script>
+async function submitRating(){
+  const touristName = document.getElementById("tourist").value;
+  const stars = document.getElementById("stars").value;
+  const review = document.getElementById("review").value;
+
+  await fetch("http://localhost:5000/rating",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({
+      guideId:"guide123",
+      touristName,
+      stars,
+      review
+    })
+  });
+
+  alert("Thanks for rating!");
+}
+</script>
+
+</body>
+</html>

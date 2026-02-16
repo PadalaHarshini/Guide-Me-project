@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GuideMe | Login</title>
+
+<style>
+body{
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  height:100vh;
+  display:flex;
+}
+
+/* Left side */
+.left{
+  width:55%;
+  background:linear-gradient(
+    rgba(0,0,0,0.6),
+    rgba(0,0,0,0.6)
+  ),
+  url("https://images.unsplash.com/photo-1501785888041-af3ef285b470");
+  background-size:cover;
+  background-position:center;
+  color:white;
+  padding:60px;
+}
+
+.left h1{
+  font-size:60px;
+  letter-spacing:3px;
+}
+
+.left p{
+  font-size:18px;
+  max-width:400px;
+  margin-top:20px;
+}
+
+/* Right side */
+.right{
+  width:45%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#f5f6fa;
+}
+
+.login-box{
+  width:320px;
+  padding:35px;
+  background:rgba(255,255,255,0.9);
+  border-radius:15px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.2);
+}
+
+.login-box h2{
+  text-align:center;
+  margin-bottom:25px;
+  color:#2c3e50;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-bottom:15px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background:#27ae60;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1e8f4d;
+}
+
+.login-box p{
+  text-align:center;
+  margin-top:15px;
+}
+
+a{
+  color:#2980b9;
+  text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="left">
+  <h1>GuideMe</h1>
+  <p>
+    Travel smarter, safer, and more personally by connecting with real local guides.
+  </p>
+</div>
+
+<div class="right">
+  <div class="login-box">
+    <h2>Login</h2>
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="loginUser()">Login</button>
+
+    <p>
+      New here?
+      <a href="register.html">Create an account</a>
+    </p>
+  </div>
+</div>
+
+<script>
+async function loginUser(){
+  try {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("http://localhost:5000/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if(!res.ok){
+      alert(data.message);
+      return;
+    }
+
+    localStorage.setItem("userId", data.id);
+    localStorage.setItem("userName", data.name);
+    localStorage.setItem("role", data.role);
+
+    if(data.role === "tourist"){
+      window.location.href = "tourist.html";
+    } else {
+      window.location.href = "guide.html";
+    }
+
+  } catch(err){
+    alert("Server not running ");
+    console.log(err);
+  }
+}
+</script>
+
+</body>
+</html>

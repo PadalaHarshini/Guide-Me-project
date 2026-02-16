@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Guide Verification</title>
+<style>
+body{
+  font-family:Segoe UI;
+  background:#f1f5f9;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.box{
+  background:white;
+  padding:30px;
+  width:350px;
+  border-radius:16px;
+  box-shadow:0 20px 40px rgba(0,0,0,.15);
+}
+input,button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+}
+button{
+  background:#22c55e;
+  border:none;
+  color:white;
+  border-radius:8px;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Guide Verification 🔐</h2>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="phone" placeholder="Phone Number">
+<input id="aadhar" placeholder="Aadhar Number">
+<input id="pan" placeholder="PAN Number">
+<button onclick="submit()">Submit</button>
+</div>
+
+<script>
+async function submit(){
+  await fetch("http://localhost:5000/verify-guide",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({
+      name:name.value,
+      email:email.value,
+      phone:phone.value,
+      aadhar:aadhar.value,
+      pan:pan.value
+    })
+  });
+  alert("Submitted for verification");
+}
+</script>
+
+</body>
+</html>

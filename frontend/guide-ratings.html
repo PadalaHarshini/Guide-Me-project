@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Ratings</title>
+<style>
+body{font-family:Segoe UI;background:#eef2ff;padding:20px}
+.card{
+  background:white;
+  padding:20px;
+  margin-bottom:15px;
+  border-radius:12px;
+}
+</style>
+</head>
+<body>
+
+<h2>My Ratings ⭐</h2>
+<div id="ratings"></div>
+
+<script>
+fetch("http://localhost:5000/ratings/guide123")
+.then(res=>res.json())
+.then(data=>{
+  const div = document.getElementById("ratings");
+  data.forEach(r=>{
+    div.innerHTML += `
+      <div class="card">
+        <b>${r.touristName}</b><br>
+        ${"⭐".repeat(r.stars)}<br>
+        ${r.review}
+      </div>
+    `;
+  });
+});
+</script>
+
+</body>
+</html>

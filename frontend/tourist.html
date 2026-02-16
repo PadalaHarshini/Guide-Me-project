@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GuideMe | Tourist Dashboard</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  display:flex;
+  height:100vh;
+  background:#f8fafc;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:#0f172a;
+  color:white;
+  padding:30px 20px;
+}
+
+.sidebar h2{
+  margin-bottom:40px;
+  text-align:center;
+}
+
+.sidebar ul{
+  list-style:none;
+}
+
+.sidebar ul li{
+  padding:12px;
+  margin-bottom:10px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.sidebar ul li:hover{
+  background:#1e293b;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  padding:30px;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:30px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  max-width:450px;
+}
+
+input, button{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+button{
+  background:#2563eb;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+.status{
+  margin-top:15px;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>GuideMe</h2>
+  <ul>
+    <li onclick="showRequest()">📨 Request Guide</li>
+    <li onclick="showStatus()">📍 Request Status</li>
+    <li onclick="logout()">🚪 Logout</li>
+  </ul>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="header">
+    <h1>Welcome Tourist 🌍</h1>
+  </div>
+
+  <!-- REQUEST BOX -->
+  <div class="card" id="requestBox">
+    <h3>Request a Guide</h3>
+    <input id="location" placeholder="Destination">
+    <input id="date" type="date">
+    <button onclick="sendRequest()">Send Request</button>
+  </div>
+
+  <!-- STATUS BOX -->
+  <div class="card" id="statusBox" style="display:none;">
+    <h3>Request Status</h3>
+    <p class="status" id="statusText">No request yet</p>
+  </div>
+</div>
+
+
+</body><script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+const socket = io("http://10.70.250.51:5000"); // 👈 use YOUR IP
+
+const touristId = "tourist_" + Date.now();
+localStorage.setItem("userId", touristId);
+
+function sendRequest() {
+  fetch("http://192.168.1.7:5000/request", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      touristId,
+      name: "Tourist User"
+    })
+  })
+  .then(res => {
+    if(!res.ok) throw new Error("Server error");
+    return res.json();
+  })
+  .then(() => {
+    document.getElementById("statusText").innerText =
+      "⏳ Waiting for guide response...";
+  })
+  .catch(err => {
+    alert("Server not reachable ❌");
+    console.error(err);
+  });
+}
+
+socket.on("requestUpdated", req => {
+  if (req.touristId !== touristId) return;
+
+  if (req.status === "accepted") {
+    localStorage.setItem("roomId", req._id);
+    localStorage.setItem("role", "Tourist");
+    window.location.href = "chat.html";
+  } else {
+    document.getElementById("statusText").innerText =
+      "❌ Request rejected";
+  }
+});
+</script>
+
+</html>
